@@ -1,0 +1,207 @@
+import { Menu, Moon, Sun, Ticket, User, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useTheme } from '../context/useTheme';
+
+const CURRENT_YEAR = new Date().getFullYear();
+
+const NAV_LINKS = [
+  { to: '/', label: 'Events', end: true },
+  { to: '/bookings', label: 'My Bookings', end: false },
+  { to: '/admin', label: 'Admin', end: false },
+];
+
+const FOCUS_RING =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950';
+
+export function Layout() {
+  const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
+  const [openMenuPath, setOpenMenuPath] = useState<string | null>(null);
+  const mobileMenuOpen = openMenuPath === location.pathname;
+
+  const closeMobileMenu = () => setOpenMenuPath(null);
+  const toggleMobileMenu = () =>
+    setOpenMenuPath((prev) => (prev === location.pathname ? null : location.pathname));
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenMenuPath(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  return (
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors duration-150 dark:bg-slate-950 dark:text-slate-100">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/80">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link
+            to="/"
+            className={`inline-flex min-h-[44px] items-center gap-2.5 rounded-xl px-1 font-bold tracking-tight ${FOCUS_RING}`}
+          >
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm">
+              <Ticket className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="text-lg font-extrabold tracking-tight">TicketNest</span>
+          </Link>
+
+          <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+            {NAV_LINKS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold transition-colors duration-150 ${FOCUS_RING} ${
+                    isActive
+                      ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors duration-150 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 ${FOCUS_RING}`}
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Moon className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+
+            <div className="hidden items-center gap-2 md:flex">
+              <Link
+                to="/login"
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 transition-colors duration-150 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 ${FOCUS_RING}`}
+              >
+                <User className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                <span>Sign in</span>
+              </Link>
+              <Link
+                to="/register"
+                className={`inline-flex min-h-[44px] items-center rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 text-sm font-semibold text-white shadow-sm transition-opacity duration-150 hover:opacity-95 ${FOCUS_RING}`}
+              >
+                Register
+              </Link>
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleMobileMenu}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors duration-150 hover:bg-slate-100 md:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 ${FOCUS_RING}`}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div
+            id="mobile-navigation"
+            className="border-t border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md md:hidden dark:border-slate-800/80 dark:bg-slate-950/95"
+          >
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+              {NAV_LINKS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={closeMobileMenu}
+                  className={({ isActive }) =>
+                    `inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold transition-colors duration-150 ${FOCUS_RING} ${
+                      isActive
+                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+
+            <div className="mt-3 flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+              <Link
+                to="/login"
+                onClick={closeMobileMenu}
+                className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors duration-150 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 ${FOCUS_RING}`}
+              >
+                <User className="h-4 w-4" aria-hidden="true" />
+                <span>Sign in</span>
+              </Link>
+              <Link
+                to="/register"
+                onClick={closeMobileMenu}
+                className={`inline-flex min-h-[44px] items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 text-sm font-semibold text-white shadow-sm transition-opacity duration-150 hover:opacity-95 ${FOCUS_RING}`}
+              >
+                Register
+              </Link>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <Outlet />
+      </main>
+
+      <footer className="border-t border-slate-200/80 bg-white/70 dark:border-slate-800/80 dark:bg-slate-950/70">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:px-6 lg:px-8 dark:text-slate-400">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 text-white">
+              <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              TicketNest
+            </span>
+            <span>&copy; {CURRENT_YEAR}</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link
+              to="/"
+              className={`rounded-md px-1 py-1 transition-colors duration-150 hover:text-slate-900 dark:hover:text-white ${FOCUS_RING}`}
+            >
+              Events
+            </Link>
+            <Link
+              to="/bookings"
+              className={`rounded-md px-1 py-1 transition-colors duration-150 hover:text-slate-900 dark:hover:text-white ${FOCUS_RING}`}
+            >
+              My Bookings
+            </Link>
+            <Link
+              to="/login"
+              className={`rounded-md px-1 py-1 transition-colors duration-150 hover:text-slate-900 dark:hover:text-white ${FOCUS_RING}`}
+            >
+              Sign in
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
