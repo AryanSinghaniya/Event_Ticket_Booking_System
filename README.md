@@ -58,161 +58,58 @@ Error   <- errorHandler <-------------------------------------------------------
 
 ```text
 ticket_booking/
-├── .gitignore
-├── docker-compose.yml
+├── docker-compose.yml              # MongoDB 7 local container (port 27017)
 ├── README.md
+├── docs/
+│   └── test-report.txt             # Saved Jest coverage & Vitest run output
+├── prompts/
+│   └── session-transcript.jsonl    # Exported AI session history
 ├── backend/
 │   ├── .env.example
 │   ├── jest.config.js
 │   ├── package.json
-│   ├── tsconfig.build.json
-│   ├── tsconfig.json
 │   ├── src/
-│   │   ├── app.ts
-│   │   ├── seed.ts
-│   │   ├── server.ts
-│   │   ├── config/
-│   │   │   └── db.ts
-│   │   ├── controllers/
-│   │   │   ├── auth.controller.ts
-│   │   │   ├── booking.controller.ts
-│   │   │   └── event.controller.ts
-│   │   ├── errors/
-│   │   │   └── AppError.ts
-│   │   ├── middleware/
-│   │   │   ├── authenticate.ts
-│   │   │   ├── errorHandler.ts
-│   │   │   ├── requireAdmin.ts
-│   │   │   └── validate.ts
-│   │   ├── models/
-│   │   │   ├── Booking.ts
-│   │   │   ├── Event.ts
-│   │   │   └── User.ts
-│   │   ├── repositories/
-│   │   │   ├── booking.repository.ts
-│   │   │   ├── event.repository.ts
-│   │   │   └── user.repository.ts
-│   │   ├── routes/
-│   │   │   ├── auth.routes.ts
-│   │   │   ├── booking.routes.ts
-│   │   │   └── event.routes.ts
-│   │   ├── services/
-│   │   │   ├── auth.service.ts
-│   │   │   ├── booking.service.ts
-│   │   │   └── event.service.ts
-│   │   ├── utils/
-│   │   │   ├── jwt.ts
-│   │   │   ├── password.ts
-│   │   │   └── regex.ts
-│   │   └── validators/
-│   │       ├── auth.validator.ts
-│   │       ├── booking.validator.ts
-│   │       └── event.validator.ts
+│   │   ├── app.ts                  # Express app, /health, routes, errorHandler
+│   │   ├── server.ts               # MongoDB connection & HTTP server entry
+│   │   ├── seed.ts                 # Seeds admin user + 10 sample events
+│   │   ├── config/                 # db.ts (connection + tickets_test guard)
+│   │   ├── routes/                 # auth, event, booking routes
+│   │   ├── controllers/            # HTTP req/res handlers
+│   │   ├── services/               # Business rules & atomic workflows
+│   │   ├── repositories/           # Mongoose queries & atomic updates
+│   │   ├── models/                 # User, Event, Booking schemas
+│   │   ├── validators/             # Zod schemas (auth, event, booking)
+│   │   ├── middleware/             # authenticate, requireAdmin, validate, errorHandler
+│   │   ├── errors/                 # AppError hierarchy (400/401/403/404/409)
+│   │   └── utils/                  # jwt, password (bcrypt), regex escaping
 │   └── tests/
-│       ├── health.test.ts
-│       ├── setup.ts
-│       ├── helpers/
-│       │   └── auth.helper.ts
-│       ├── integration/
-│       │   ├── auth.login.test.ts
-│       │   ├── auth.middleware.test.ts
-│       │   ├── auth.register.test.ts
-│       │   ├── bookings.book.test.ts
-│       │   ├── bookings.cancel.test.ts
-│       │   ├── bookings.concurrency.test.ts
-│       │   ├── bookings.me.test.ts
-│       │   ├── events.addSeats.test.ts
-│       │   ├── events.create.test.ts
-│       │   ├── events.delete.test.ts
-│       │   ├── events.list.test.ts
-│       │   ├── events.search.test.ts
-│       │   ├── events.update.test.ts
-│       │   └── requireAdmin.test.ts
-│       └── unit/
-│           ├── authenticate.test.ts
-│           ├── booking.service.test.ts
-│           ├── errorHandler.test.ts
-│           ├── event.service.test.ts
-│           └── jwt.test.ts
+│       ├── health.test.ts          # /health smoke test
+│       ├── setup.ts                # Real MongoDB (tickets_test) lifecycle
+│       ├── helpers/                # auth.helper.ts (test users & JWTs)
+│       ├── integration/            # 14 Supertest suites (auth, events, bookings, concurrency)
+│       └── unit/                   # 5 unit suites (middleware, jwt, errorHandler, services)
 └── frontend/
     ├── .env.example
-    ├── .gitignore
-    ├── .oxlintrc.json
-    ├── index.html
     ├── package.json
-    ├── tsconfig.app.json
-    ├── tsconfig.json
-    ├── tsconfig.node.json
-    ├── vite.config.ts
+    ├── vite.config.ts              # Proxies /api -> http://localhost:5000
     ├── vitest.config.ts
-    ├── public/
-    │   └── favicon.svg
     ├── src/
-    │   ├── App.tsx
-    │   ├── index.css
-    │   ├── main.tsx
-    │   ├── api/
-    │   │   ├── auth.api.ts
-    │   │   ├── bookings.api.ts
-    │   │   ├── client.ts
-    │   │   └── events.api.ts
+    │   ├── App.tsx                 # Routes, AuthProvider, ThemeProvider, Toaster
+    │   ├── api/                    # client.ts + auth, events, bookings API modules
+    │   ├── context/                # AuthContext, ThemeContext
+    │   ├── pages/                  # Events, Bookings, Admin, Login, Register, 403, 404
     │   ├── components/
+    │   │   ├── Layout.tsx          # Glassy sticky navbar, footer, mobile drawer
     │   │   ├── ErrorBoundary.tsx
-    │   │   ├── Layout.tsx
-    │   │   ├── StatusPage.tsx
-    │   │   ├── admin/
-    │   │   │   ├── AddSeatsModal.tsx
-    │   │   │   ├── DeleteEventModal.tsx
-    │   │   │   └── EventFormModal.tsx
-    │   │   ├── auth/
-    │   │   │   ├── AdminRoute.tsx
-    │   │   │   ├── AuthCardLayout.tsx
-    │   │   │   ├── FormInput.tsx
-    │   │   │   └── ProtectedRoute.tsx
-    │   │   ├── bookings/
-    │   │   │   ├── BookingItem.tsx
-    │   │   │   └── CancelBookingModal.tsx
-    │   │   ├── events/
-    │   │   │   ├── BookEventModal.tsx
-    │   │   │   ├── EventCard.tsx
-    │   │   │   ├── EventCardSkeleton.tsx
-    │   │   │   ├── EventFilterSidebarContent.tsx
-    │   │   │   ├── EventsToolbar.tsx
-    │   │   │   └── MobileFilterSheet.tsx
-    │   │   └── ui/
-    │   │       └── Modal.tsx
-    │   ├── context/
-    │   │   ├── AuthContext.tsx
-    │   │   ├── ThemeContext.tsx
-    │   │   ├── useAuth.ts
-    │   │   └── useTheme.ts
-    │   ├── hooks/
-    │   │   ├── useDebouncedValue.ts
-    │   │   └── usePageTitle.ts
-    │   ├── pages/
-    │   │   ├── AdminPage.tsx
-    │   │   ├── BookingsPage.tsx
-    │   │   ├── EventsPage.tsx
-    │   │   ├── ForbiddenPage.tsx
-    │   │   ├── LoginPage.tsx
-    │   │   ├── NotFoundPage.tsx
-    │   │   └── RegisterPage.tsx
-    │   ├── types/
-    │   │   └── api.ts
-    │   └── utils/
-    │       ├── authStorage.ts
-    │       ├── authValidation.ts
-    │       ├── categoryTheme.ts
-    │       ├── eventSearchParams.ts
-    │       ├── eventValidation.ts
-    │       ├── format.ts
-    │       └── styles.ts
-    └── tests/
-        ├── BookEventModal.test.tsx
-        ├── BookingItem.test.tsx
-        ├── EventCard.test.tsx
-        ├── LoginPage.test.tsx
-        └── setup.ts
+    │   │   ├── auth/               # ProtectedRoute, AdminRoute, AuthCardLayout, FormInput
+    │   │   ├── events/             # EventCard, BookEventModal, sidebar & mobile filter sheet
+    │   │   ├── bookings/           # BookingItem, CancelBookingModal
+    │   │   ├── admin/              # EventFormModal, DeleteEventModal, AddSeatsModal
+    │   │   └── ui/                 # Modal
+    │   ├── hooks/                  # usePageTitle, useDebouncedValue
+    │   ├── types/                  # Shared API TypeScript interfaces
+    │   └── utils/                  # INR/date formatters, validation, search params, themes
+    └── tests/                      # 4 Vitest + React Testing Library test files
 ```
 
 ### Error Response Format
@@ -237,7 +134,7 @@ All API errors are normalized by `backend/src/middleware/errorHandler.ts` into:
 
 ## Prerequisites
 
-- **Node.js & npm**: TODO: Specify the minimum supported Node.js version in `backend/package.json` and `frontend/package.json` (`engines` field is not currently set; `@types/node` is `^22.10.5` in `backend/package.json`).
+- **Node.js & npm**: Node.js `v24.19.0` (verified locally; `package.json` does not set an `engines` field).
 - **MongoDB**: Either Docker with Docker Compose (`docker-compose.yml` uses `mongo:7` on port `27017`), a local MongoDB server, or a MongoDB Atlas cluster URI.
 
 > Note for Windows PowerShell users: if `npm` fails with a script execution policy error (`npm.ps1 cannot be loaded`), run commands with `npm.cmd` instead.
@@ -331,17 +228,15 @@ npm.cmd run dev
 
 ### Request & Response Examples
 
-#### Register (`POST /api/auth/register`)
-Request:
+<details>
+<summary>Expand API payload examples (register, login, create event, search, book, cancel)</summary>
+
+**Register** (`POST /api/auth/register` -> `201 Created`)
 ```json
-{
-  "name": "Aryan Singhaniya",
-  "email": "aryan@example.com",
-  "password": "password123"
-}
-```
-Response (`201 Created`):
-```json
+// Request
+{ "name": "Aryan Singhaniya", "email": "aryan@example.com", "password": "password123" }
+
+// Response
 {
   "user": {
     "id": "675c1234abcd5678ef901234",
@@ -354,32 +249,21 @@ Response (`201 Created`):
 }
 ```
 
-#### Login (`POST /api/auth/login`)
-Request:
+**Login** (`POST /api/auth/login` -> `200 OK`)
 ```json
-{
-  "email": "aryan@example.com",
-  "password": "password123"
-}
-```
-Response (`200 OK`):
-```json
+// Request
+{ "email": "aryan@example.com", "password": "password123" }
+
+// Response
 {
   "token": "<jwt-token>",
-  "user": {
-    "id": "675c1234abcd5678ef901234",
-    "name": "Aryan Singhaniya",
-    "email": "aryan@example.com",
-    "role": "user",
-    "createdAt": "2026-12-13T10:00:00.000Z",
-    "updatedAt": "2026-12-13T10:00:00.000Z"
-  }
+  "user": { "id": "675c1234abcd5678ef901234", "name": "Aryan Singhaniya", "email": "aryan@example.com", "role": "user", "createdAt": "2026-12-13T10:00:00.000Z", "updatedAt": "2026-12-13T10:00:00.000Z" }
 }
 ```
 
-#### Create Event (`POST /api/events`, Admin)
-Request (`price` is integer paise; `startsAt` is an ISO date string):
+**Create Event** (`POST /api/events`, Admin -> `201 Created`, `price` in integer paise)
 ```json
+// Request
 {
   "code": "CONC-ROCK-26",
   "name": "Midnight Rock Live",
@@ -389,9 +273,8 @@ Request (`price` is integer paise; `startsAt` is an ISO date string):
   "price": 249900,
   "seatsAvailable": 120
 }
-```
-Response (`201 Created`):
-```json
+
+// Response
 {
   "event": {
     "id": "675c1234abcd5678ef905678",
@@ -408,13 +291,7 @@ Response (`201 Created`):
 }
 ```
 
-#### Search Upcoming Events (`GET /api/events/search`)
-Request:
-```text
-GET /api/events/search?name=rock&venue=bengaluru&category=concert&minPrice=100000&maxPrice=300000
-Authorization: Bearer <jwt-token>
-```
-Response (`200 OK`):
+**Search Upcoming Events** (`GET /api/events/search?name=rock&venue=bengaluru&category=concert&minPrice=100000&maxPrice=300000` -> `200 OK`)
 ```json
 {
   "events": [
@@ -434,15 +311,12 @@ Response (`200 OK`):
 }
 ```
 
-#### Book Event (`POST /api/events/:id/book`)
-Request:
+**Book Event** (`POST /api/events/:id/book` -> `201 Created`)
 ```json
-{
-  "tickets": 2
-}
-```
-Response (`201 Created`):
-```json
+// Request
+{ "tickets": 2 }
+
+// Response
 {
   "booking": {
     "id": "675c1234abcd5678ef909999",
@@ -457,10 +331,7 @@ Response (`201 Created`):
 }
 ```
 
-#### Cancel Booking (`POST /api/bookings/:id/cancel`)
-Request (`POST /api/bookings/675c1234abcd5678ef909999/cancel` with empty body and Bearer token).
-
-Response (`200 OK`):
+**Cancel Booking** (`POST /api/bookings/:id/cancel`, empty body -> `200 OK`)
 ```json
 {
   "booking": {
@@ -476,6 +347,8 @@ Response (`200 OK`):
   }
 }
 ```
+
+</details>
 
 ---
 
@@ -538,46 +411,71 @@ Backend development followed Red-Green-Refactor cycles with tests written before
 
 ### Test Suites Summary
 
-| Area | Suite File | Scope |
+| Group | Suites | Scope |
 | --- | --- | --- |
-| Backend Smoke | `backend/tests/health.test.ts` | `/health` liveness endpoint |
-| Backend Integration — Auth | `backend/tests/integration/auth.register.test.ts` | User registration, validation, duplicate email, role assignment |
-| Backend Integration — Auth | `backend/tests/integration/auth.login.test.ts` | Login credentials, JWT issuance, validation |
-| Backend Integration — Middleware | `backend/tests/integration/auth.middleware.test.ts` | Bearer token verification (`401` handling) |
-| Backend Integration — Middleware | `backend/tests/integration/requireAdmin.test.ts` | Admin-only role guard (`403` handling) |
-| Backend Integration — Events | `backend/tests/integration/events.create.test.ts` | Event creation, validation, duplicate code (`409`) |
-| Backend Integration — Events | `backend/tests/integration/events.list.test.ts` | Upcoming-only listing and ascending `startsAt` sort |
-| Backend Integration — Events | `backend/tests/integration/events.search.test.ts` | Search by name, venue, category, date range, price range, regex escaping |
-| Backend Integration — Events | `backend/tests/integration/events.update.test.ts` | Admin updates, ID validation, own-code retention vs conflicts |
-| Backend Integration — Events | `backend/tests/integration/events.delete.test.ts` | Admin delete (`204`) and `409` block when bookings exist |
-| Backend Integration — Events | `backend/tests/integration/events.addSeats.test.ts` | Admin seat increment and invalid payload checks |
-| Backend Integration — Bookings | `backend/tests/integration/bookings.book.test.ts` | Booking validation, past/insufficient seat rejection, price snapshot |
-| Backend Integration — Bookings | `backend/tests/integration/bookings.concurrency.test.ts` | Parallel booking race protection (`Promise.all`) |
-| Backend Integration — Bookings | `backend/tests/integration/bookings.me.test.ts` | Current user's bookings with populated event summary |
-| Backend Integration — Bookings | `backend/tests/integration/bookings.cancel.test.ts` | Cancellation flow, ownership, past-event/already-cancelled guards, parallel cancels |
-| Backend Unit | `backend/tests/unit/authenticate.test.ts` | `authenticate` middleware edge branches |
-| Backend Unit | `backend/tests/unit/jwt.test.ts` | JWT signing/verification, missing secret, malformed payloads |
-| Backend Unit | `backend/tests/unit/errorHandler.test.ts` | Zod, Mongo `11000`, `AppError`, and `500 INTERNAL_ERROR` mapping |
-| Backend Unit | `backend/tests/unit/event.service.test.ts` | `eventService` edge paths |
-| Backend Unit | `backend/tests/unit/booking.service.test.ts` | Seat compensation rollback on booking creation failure |
-| Frontend Unit / RTL | `frontend/tests/EventCard.test.tsx` | Disabled `Sold out` / `Started` states and enabled booking CTA |
-| Frontend Unit / RTL | `frontend/tests/BookEventModal.test.tsx` | Ticket counter bounds (`1` to `seatsAvailable`) and live total |
-| Frontend Unit / RTL | `frontend/tests/LoginPage.test.tsx` | Inline form validation without calling API on invalid input |
-| Frontend Unit / RTL | `frontend/tests/BookingItem.test.tsx` | Cancel button visibility for confirmed vs cancelled bookings |
+| Backend Smoke | `tests/health.test.ts` | `/health` liveness endpoint |
+| Backend Integration — Auth & Guards | `auth.register`, `auth.login`, `auth.middleware`, `requireAdmin` | Registration, JWT login, `401` token checks, `403` admin checks |
+| Backend Integration — Events | `events.create`, `events.list`, `events.search`, `events.update`, `events.delete`, `events.addSeats` | CRUD, upcoming sort, multi-filter search + regex escaping, `409` delete guard, seat additions |
+| Backend Integration — Bookings | `bookings.book`, `bookings.concurrency`, `bookings.me`, `bookings.cancel` | Validation, price snapshots, parallel booking & cancellation atomicity (`Promise.all`), ownership |
+| Backend Unit | `authenticate`, `jwt`, `errorHandler`, `event.service`, `booking.service` | Edge branches, Mongo `11000` / `500` mapping, seat rollback compensation |
+| Frontend Unit / RTL | `EventCard`, `BookEventModal`, `LoginPage`, `BookingItem` | Disabled `Sold out`/`Started` states, ticket counter bounds, form validation, cancel button visibility |
 
 ### Coverage Report
 
-`TODO: docs/test-report.txt is missing — run npm.cmd run test:coverage in backend/, save the report to docs/test-report.txt, and paste the Jest coverage table below.`
+Full test output is saved in [`docs/test-report.txt`](docs/test-report.txt). Backend suite: **20 passed, 20 total** (`116 passed, 116 total` tests). Frontend suite: **4 passed, 4 total** (`7 passed, 7 total` tests).
 
 ```text
-TODO: Paste coverage table from docs/test-report.txt here.
+------------------------|---------|----------|---------|---------|-------------------
+File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------------|---------|----------|---------|---------|-------------------
+All files               |   97.61 |    79.16 |   98.86 |    97.6 |                   
+ src                    |     100 |      100 |     100 |     100 |                   
+  app.ts                |     100 |      100 |     100 |     100 |                   
+ src/config             |    91.3 |    42.85 |     100 |    90.9 |                   
+  db.ts                 |    91.3 |    42.85 |     100 |    90.9 | 10,21             
+ src/controllers        |    90.9 |        0 |     100 |    90.9 |                   
+  auth.controller.ts    |     100 |      100 |     100 |     100 |                   
+  booking.controller.ts |    82.6 |        0 |     100 |    82.6 | 13,34,40,51       
+  event.controller.ts   |   93.75 |      100 |     100 |   93.75 | 32,46             
+ src/errors             |     100 |        0 |     100 |     100 |                   
+  AppError.ts           |     100 |        0 |     100 |     100 | 14-38             
+ src/middleware         |     100 |    90.47 |     100 |     100 |                   
+  authenticate.ts       |     100 |      100 |     100 |     100 |                   
+  errorHandler.ts       |     100 |     90.9 |     100 |     100 | 35                
+  requireAdmin.ts       |     100 |      100 |     100 |     100 |                   
+  validate.ts           |     100 |       75 |     100 |     100 | 34                
+ src/models             |    92.3 |      100 |       0 |    92.3 |                   
+  Booking.ts            |      80 |      100 |       0 |      80 | 64                
+  Event.ts              |     100 |      100 |     100 |     100 |                   
+  User.ts               |     100 |      100 |     100 |     100 |                   
+ src/repositories       |     100 |      100 |     100 |     100 |                   
+  booking.repository.ts |     100 |      100 |     100 |     100 |                   
+  event.repository.ts   |     100 |      100 |     100 |     100 |                   
+  user.repository.ts    |     100 |      100 |     100 |     100 |                   
+ src/routes             |     100 |      100 |     100 |     100 |                   
+  auth.routes.ts        |     100 |      100 |     100 |     100 |                   
+  booking.routes.ts     |     100 |      100 |     100 |     100 |                   
+  event.routes.ts       |     100 |      100 |     100 |     100 |                   
+ src/services           |     100 |      100 |     100 |     100 |                   
+  auth.service.ts       |     100 |      100 |     100 |     100 |                   
+  booking.service.ts    |     100 |      100 |     100 |     100 |                   
+  event.service.ts      |     100 |      100 |     100 |     100 |                   
+ src/utils              |   96.66 |     90.9 |     100 |   96.66 |                   
+  jwt.ts                |   95.45 |     90.9 |     100 |   95.45 | 22                
+  password.ts           |     100 |      100 |     100 |     100 |                   
+  regex.ts              |     100 |      100 |     100 |     100 |                   
+ src/validators         |   71.42 |        0 |      25 |   71.42 |                   
+  auth.validator.ts     |     100 |      100 |     100 |     100 |                   
+  booking.validator.ts  |     100 |      100 |     100 |     100 |                   
+  event.validator.ts  |    62.5 |        0 |      25 |    62.5 | 7-8,15-16,68-74                     
+------------------------|---------|----------|---------|---------|-------------------
 ```
 
 ---
 
 ## Screenshots
 
-`TODO: docs/screenshots/ does not exist yet — capture screenshots of the application, save them in docs/screenshots/, and embed them here with relative paths.`
+`TODO: Add screenshots under docs/screenshots/ and embed them here using relative paths (for example, events-desktop.png, book-modal.png, bookings-page.png, admin-console.png, events-mobile.png).`
 
 ---
 
@@ -593,14 +491,43 @@ TODO: Paste coverage table from docs/test-report.txt here.
 
 ## My AI Usage
 
-<!-- TODO: I will write this section in my own words -->
+## My AI Usage
+
+### Tools used
+- **Antigravity (Gemini)**: my in-IDE coding agent. It wrote most of the backend tests and code, the frontend, and a first draft of the README.
+- **Claude (claude.ai)**: used outside the IDE for planning, designing the phase-by-phase prompts, reviewing the reports the agent produced, giving feedback on UI screenshots, and reviewing the README.
+
+Both chat histories are in `prompts/`, unedited. Credentials and local paths were redacted.
+
+### How I used them
+- **Planning (Claude):** I compared stacks and chose MongoDB/Express/React/Node with TypeScript. Claude suggested using atomic `findOneAndUpdate` with `$inc` instead of multi-document transactions, because transactions need a replica set and my local MongoDB is standalone. I also used Claude to break the assignment into small Red-Green-Refactor prompts.
+- **Backend (Antigravity):** I gave the agent one phase at a time. For RED it wrote only failing Jest + Supertest tests, and I ran them to confirm they failed. For GREEN it wrote the minimum code, and for REFACTOR it cleaned up (password utils, error classes, atomic booking and cancellation, search filter builder). I fixed the architecture rules in a standing first prompt: routes, controllers, services, repositories, Zod validation, one error format, integer paise for money.
+- **Frontend (Antigravity):** it scaffolded the React + Tailwind app, API client, auth and admin route guards, booking modal, My Bookings and the admin console. I tested it in the browser and sent screenshots to Claude for feedback. That led to changes such as moving the filters into a left sidebar, widening the layout, showing "Free" for Rs 0 events, and fixing the duplicated "Admin Admin" label.
+- **Coverage and docs:** the agent helped find uncovered branches (error handler, JWT, booking compensation path) and wrote tests for them. Branch coverage went from about 60% to about 79%. The agent drafted the README from the code, and I checked the facts.
+
+### Where I caught problems or AI got things wrong
+- **Bundled GREEN step:** after several RED test suites (list, search, update, delete, add-seats, booking), one GREEN prompt implemented all six endpoints at once. This made some commits coarser than a strict Red-Green-Refactor history should be.
+- **Concurrency test passed immediately:** the parallel-booking test was green as soon as I wrote it, because the earlier GREEN step already used an atomic conditional update. So the later "REFACTOR" for concurrency was mostly cleanup, not a real red-to-green change.
+- **Unfilled prompt template:** I once sent a prompt that still contained the placeholders `<endpoint>` and `<cases above>`. The agent correctly asked for details and built nothing, so the cancel feature was missing until I re-sent proper RED and GREEN prompts.
+- **Search was incomplete at first:** the first search implementation supported only the `name` filter. I then added venue, category, date range and price range in separate cycles.
+- **Commit messages:** the agent kept suggesting large, bundled commit messages. I wrote smaller ones myself.
+
+### What I did myself
+- Chose the stack and the design decisions (integer paise, price snapshot on bookings, delete blocked when bookings exist, real MongoDB for tests, admin created only by seed).
+- Ran every test suite, build and lint myself, reviewed the diffs, and made all the git commits manually. The agent was told never to run git.
+- Tested the app manually in the browser on desktop and mobile widths and in light and dark themes.
+- Took the screenshots and wrote the final README checks.
+
+### Reflection
+AI saved the most time on repetitive validation tests, test setup, and Tailwind layouts. It was weakest when I gave it a large or vague prompt: it then did too much in one step, which hurt the commit history and the TDD story. Small, phase-scoped prompts and running the tests myself worked much better. Next time I would write the tests for each endpoint in separate cycles from the start and keep one commit per phase. I also learned why atomic updates and a price snapshot matter for a booking system, and I can explain those choices in the code.
+
 
 ---
 
 ## Submission Checklist
 
-- [ ] `TODO:` `prompts/` folder containing exported AI chat transcripts
-- [ ] `TODO:` Commit history includes required co-author trailers
-- [ ] `TODO:` `docs/screenshots/` populated and linked in this `README.md`
-- [ ] `TODO:` `docs/test-report.txt` generated from `npm.cmd run test:coverage` and coverage table pasted above
-- [x] Root `README.md` created
+- [x] [`prompts/`](prompts/session-transcript.jsonl) folder containing the exported AI chat history (credentials and local paths redacted)
+- [ ] Commit messages include the `Co-authored-by:` trailer where AI was used
+- [ ] `docs/screenshots/` populated and embedded in the Screenshots section above
+- [x] [`docs/test-report.txt`](docs/test-report.txt) generated from `npm.cmd run test:coverage` and `npm.cmd test`, with the coverage table included above
+- [x] Root `README.md` completed with local setup, API reference, business rules, design decisions, and `My AI Usage`
