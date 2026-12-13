@@ -1,4 +1,4 @@
-import { HydratedDocument } from 'mongoose';
+import { FilterQuery, HydratedDocument } from 'mongoose';
 import { Event, EventCategory, IEvent } from '../models/Event';
 
 export interface EventData {
@@ -33,14 +33,49 @@ export const eventRepository = {
     return Event.find({ startsAt: { $gt: now } }).sort({ startsAt: 1 });
   },
 
-  async searchUpcomingByName(
-    pattern: RegExp,
+  async searchUpcoming(
+    filters: {
+      namePattern?: RegExp;
+      venuePattern?: RegExp;
+      category?: EventCategory;
+      from?: Date;
+      to?: Date;
+      minPrice?: number;
+      maxPrice?: number;
+    },
     now: Date
   ): Promise<EventDocument[]> {
-    return Event.find({
-      startsAt: { $gt: now },
-      name: { $regex: pattern },
-    }).sort({ startsAt: 1 });
+    const startsAtFilter: { $gt: Date; $gte?: Date; $lte?: Date } = { $gt: now };
+    if (filters.from) {
+      startsAtFilter.$gte = filters.from;
+    }
+    if (filters.to) {
+      startsAtFilter.$lte = filters.to;
+    }
+
+    const query: FilterQuery<IEvent> = { startsAt: startsAtFilter };
+
+    if (filters.namePattern) {
+      query.name = { $regex: filters.namePattern };
+    }
+    if (filters.venuePattern) {
+      query.venue = { $regex: filters.venuePattern };
+    }
+    if (filters.category) {
+      query.category = filters.category;
+    }
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      const priceFilter: { $gte?: number; $lte?: number } = {};
+      if (filters.minPrice !== undefined) {
+        priceFilter.$gte = filters.minPrice;
+      }
+      if (filters.maxPrice !== undefined) {
+        priceFilter.$lte = filters.maxPrice;
+      }
+      query.price = priceFilter;
+    }
+
+    return Event.find(query).sort({ startsAt: 1 });
   },
 
   async create(data: EventData): Promise<EventDocument> {

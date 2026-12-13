@@ -3,7 +3,11 @@ import { EventCategory } from '../models/Event';
 import { bookingRepository } from '../repositories/booking.repository';
 import { EventDocument, eventRepository } from '../repositories/event.repository';
 import { escapeRegex } from '../utils/regex';
-import { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
+import {
+  CreateEventInput,
+  SearchEventsQuery,
+  UpdateEventInput,
+} from '../validators/event.validator';
 
 export interface PublicEvent {
   id: string;
@@ -33,6 +37,14 @@ function toPublicEvent(event: EventDocument): PublicEvent {
   };
 }
 
+function toCaseInsensitivePattern(raw?: string): RegExp | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+  return new RegExp(escapeRegex(trimmed), 'i');
+}
+
 export const eventService = {
   async createEvent(input: CreateEventInput): Promise<PublicEvent> {
     const code = input.code.toUpperCase();
@@ -55,10 +67,19 @@ export const eventService = {
     return events.map(toPublicEvent);
   },
 
-  async searchUpcomingEvents(name: string): Promise<PublicEvent[]> {
-    const escaped = escapeRegex(name.trim());
-    const pattern = new RegExp(escaped, 'i');
-    const events = await eventRepository.searchUpcomingByName(pattern, new Date());
+  async searchUpcomingEvents(query: SearchEventsQuery): Promise<PublicEvent[]> {
+    const events = await eventRepository.searchUpcoming(
+      {
+        namePattern: toCaseInsensitivePattern(query.name),
+        venuePattern: toCaseInsensitivePattern(query.venue),
+        category: query.category,
+        from: query.from,
+        to: query.to,
+        minPrice: query.minPrice,
+        maxPrice: query.maxPrice,
+      },
+      new Date()
+    );
     return events.map(toPublicEvent);
   },
 

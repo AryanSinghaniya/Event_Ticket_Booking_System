@@ -3,6 +3,7 @@ import { eventService } from '../services/event.service';
 import {
   AddSeatsInput,
   CreateEventInput,
+  SearchEventsQuery,
   UpdateEventInput,
 } from '../validators/event.validator';
 
@@ -38,8 +39,8 @@ export async function searchEvents(
   next: NextFunction
 ): Promise<void> {
   try {
-    const name = typeof req.query.name === 'string' ? req.query.name : '';
-    const events = await eventService.searchUpcomingEvents(name);
+    const query = req.query as SearchEventsQuery;
+    const events = await eventService.searchUpcomingEvents(query);
     res.status(200).json({ events });
   } catch (error) {
     next(error);

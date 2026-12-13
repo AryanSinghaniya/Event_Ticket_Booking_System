@@ -10,18 +10,24 @@ import {
 } from '../controllers/event.controller';
 import { authenticate } from '../middleware/authenticate';
 import { requireAdmin } from '../middleware/requireAdmin';
-import { validateBody, validateObjectId } from '../middleware/validate';
+import { validateBody, validateObjectId, validateQuery } from '../middleware/validate';
 import { bookEventSchema } from '../validators/booking.validator';
 import {
   addSeatsSchema,
   createEventSchema,
+  searchEventsQuerySchema,
   updateEventSchema,
 } from '../validators/event.validator';
 
 const eventRouter = Router();
 
 eventRouter.get('/', authenticate, listEvents);
-eventRouter.get('/search', authenticate, searchEvents);
+eventRouter.get(
+  '/search',
+  authenticate,
+  validateQuery(searchEventsQuerySchema),
+  searchEvents
+);
 
 eventRouter.post(
   '/',
