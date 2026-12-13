@@ -93,7 +93,9 @@ ticket_booking/
 ├── docs/
 │   ├── test-report.txt             # Saved backend coverage and frontend test output
 │   └── screenshots/                # Application screenshots used in this README
-├── prompts/                        # Unedited AI chat exports (credentials and local paths redacted)
+├── prompts/
+│   ├── session-transcript.jsonl    # Antigravity session transcript (credentials and local paths redacted)
+│   └── claude-chat.md              # Claude shared chat link
 ├── backend/
 │   ├── .env.example
 │   ├── jest.config.js
@@ -563,7 +565,7 @@ All files               |   97.61 |    79.16 |   98.86 |    97.6 |
 - Antigravity (Gemini): my in-IDE coding agent. It wrote most of the backend tests and code, the frontend, and a first draft of this README.
 - Claude (claude.ai): used outside the IDE for planning, designing the phase-by-phase prompts, reviewing the agent's reports, giving feedback on UI screenshots, and reviewing this README.
 
-Both chat histories are in [prompts/](prompts/), unedited. Only credentials, personal information and local paths were redacted.
+Both chat histories are available in [prompts/](prompts/) ([`session-transcript.jsonl`](prompts/session-transcript.jsonl) and [Claude shared chat](https://claude.ai/share/2d6d80f1-8c40-493a-a122-c9bbb912169c), also saved in [`claude-chat.md`](prompts/claude-chat.md)). Only credentials, personal information and local paths were redacted.
 
 ### How I used them
 
@@ -599,7 +601,7 @@ AI saved the most time on repetitive validation tests, test setup and Tailwind l
 
 ## Submission Checklist
 
-- [x] `prompts/` contains the unedited Antigravity export
+- [x] `prompts/` contains the Antigravity export and the Claude shared chat link (`claude-chat.md`)
 - [x] AI-assisted commits include the `Co-authored-by:` trailer
 - [x] `docs/screenshots/` contains every image referenced above
 - [x] `docs/test-report.txt` generated from the backend coverage run and frontend tests
