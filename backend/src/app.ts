@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import authRouter from './routes/auth.routes';
+import eventRouter from './routes/event.routes';
 import { errorHandler } from './middleware/errorHandler';
 
 export const app = express();
@@ -14,6 +15,7 @@ app.get('/health', (_req: Request, res: Response) => {
 });
 
 app.use('/api/auth', authRouter);
+app.use('/api/events', eventRouter);
 
 app.use(errorHandler);
 

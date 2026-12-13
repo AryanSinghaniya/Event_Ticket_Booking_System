@@ -1,5 +1,16 @@
 import { NextFunction, Request, Response } from 'express';
+import { ForbiddenError, UnauthorizedError } from '../errors/AppError';
 
-export function requireAdmin(_req: Request, _res: Response, next: NextFunction): void {
+export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
+  if (!req.user) {
+    next(new UnauthorizedError('Authentication required', 'UNAUTHORIZED'));
+    return;
+  }
+
+  if (req.user.role !== 'admin') {
+    next(new ForbiddenError('Admin access required', 'FORBIDDEN'));
+    return;
+  }
+
   next();
 }

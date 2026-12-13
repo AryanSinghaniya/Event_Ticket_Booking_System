@@ -1,5 +1,6 @@
 import jwt, { SignOptions } from 'jsonwebtoken';
-import { UserRole } from '../models/User';
+import { UnauthorizedError } from '../errors/AppError';
+import { USER_ROLES, UserRole } from '../models/User';
 
 export interface AuthTokenPayload {
   sub: string;
@@ -26,4 +27,29 @@ export function signToken(payload: AuthTokenPayload): string {
     DEFAULT_JWT_EXPIRES_IN) as SignOptions['expiresIn'];
 
   return jwt.sign(payload, getJwtSecret(), { expiresIn });
+}
+
+export function verifyToken(token: string): AuthTokenPayload {
+  try {
+    const decoded = jwt.verify(token, getJwtSecret());
+    if (
+      typeof decoded !== 'object' ||
+      decoded === null ||
+      typeof decoded.sub !== 'string' ||
+      typeof decoded.role !== 'string' ||
+      !(USER_ROLES as readonly string[]).includes(decoded.role)
+    ) {
+      throw new UnauthorizedError('Invalid token payload', 'INVALID_TOKEN');
+    }
+
+    return {
+      sub: decoded.sub,
+      role: decoded.role as UserRole,
+    };
+  } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      throw error;
+    }
+    throw new UnauthorizedError('Invalid or expired token', 'INVALID_TOKEN');
+  }
 }
