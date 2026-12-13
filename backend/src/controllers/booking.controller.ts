@@ -23,3 +23,37 @@ export async function bookEvent(
     next(error);
   }
 }
+
+export async function getMyBookings(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new UnauthorizedError('Authentication required', 'UNAUTHORIZED');
+    }
+
+    const bookings = await bookingService.getMyBookings(req.user.id);
+    res.status(200).json({ bookings });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function cancelBooking(
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new UnauthorizedError('Authentication required', 'UNAUTHORIZED');
+    }
+
+    const booking = await bookingService.cancelBooking(req.user.id, req.params.id);
+    res.status(200).json({ booking });
+  } catch (error) {
+    next(error);
+  }
+}

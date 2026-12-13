@@ -13,6 +13,44 @@ export interface EventData {
 
 export type EventDocument = HydratedDocument<IEvent>;
 
+export interface EventSearchFilters {
+  namePattern?: RegExp;
+  venuePattern?: RegExp;
+  category?: EventCategory;
+  from?: Date;
+  to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+}
+
+function buildRangeBounds<T>(min?: T, max?: T): { $gte?: T; $lte?: T } | undefined {
+  if (min === undefined && max === undefined) {
+    return undefined;
+  }
+
+  return {
+    ...(min !== undefined ? { $gte: min } : {}),
+    ...(max !== undefined ? { $lte: max } : {}),
+  };
+}
+
+/** Builds the Mongoose filter for upcoming event search queries. */
+export function buildEventSearchFilter(
+  filters: EventSearchFilters,
+  now: Date
+): FilterQuery<IEvent> {
+  const startsAtBounds = buildRangeBounds(filters.from, filters.to);
+  const priceBounds = buildRangeBounds(filters.minPrice, filters.maxPrice);
+
+  return {
+    startsAt: { $gt: now, ...startsAtBounds },
+    ...(filters.namePattern ? { name: { $regex: filters.namePattern } } : {}),
+    ...(filters.venuePattern ? { venue: { $regex: filters.venuePattern } } : {}),
+    ...(filters.category ? { category: filters.category } : {}),
+    ...(priceBounds ? { price: priceBounds } : {}),
+  };
+}
+
 export const eventRepository = {
   async findById(id: string): Promise<EventDocument | null> {
     return Event.findById(id);
@@ -34,47 +72,10 @@ export const eventRepository = {
   },
 
   async searchUpcoming(
-    filters: {
-      namePattern?: RegExp;
-      venuePattern?: RegExp;
-      category?: EventCategory;
-      from?: Date;
-      to?: Date;
-      minPrice?: number;
-      maxPrice?: number;
-    },
+    filters: EventSearchFilters,
     now: Date
   ): Promise<EventDocument[]> {
-    const startsAtFilter: { $gt: Date; $gte?: Date; $lte?: Date } = { $gt: now };
-    if (filters.from) {
-      startsAtFilter.$gte = filters.from;
-    }
-    if (filters.to) {
-      startsAtFilter.$lte = filters.to;
-    }
-
-    const query: FilterQuery<IEvent> = { startsAt: startsAtFilter };
-
-    if (filters.namePattern) {
-      query.name = { $regex: filters.namePattern };
-    }
-    if (filters.venuePattern) {
-      query.venue = { $regex: filters.venuePattern };
-    }
-    if (filters.category) {
-      query.category = filters.category;
-    }
-    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-      const priceFilter: { $gte?: number; $lte?: number } = {};
-      if (filters.minPrice !== undefined) {
-        priceFilter.$gte = filters.minPrice;
-      }
-      if (filters.maxPrice !== undefined) {
-        priceFilter.$lte = filters.maxPrice;
-      }
-      query.price = priceFilter;
-    }
-
+    const query = buildEventSearchFilter(filters, now);
     return Event.find(query).sort({ startsAt: 1 });
   },
 

@@ -57,7 +57,7 @@ export function errorHandler(
 
   res.status(500).json({
     error: {
-      code: 'INTERNAL_SERVER_ERROR',
+      code: 'INTERNAL_ERROR',
       message: 'Internal server error',
     },
   });

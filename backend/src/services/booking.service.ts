@@ -1,6 +1,11 @@
-import { ConflictError, NotFoundError } from '../errors/AppError';
+import { ConflictError, ForbiddenError, NotFoundError } from '../errors/AppError';
 import { BookingStatus } from '../models/Booking';
-import { BookingDocument, bookingRepository } from '../repositories/booking.repository';
+import { EventCategory } from '../models/Event';
+import {
+  BookingDocument,
+  bookingRepository,
+  PopulatedBookingDocument,
+} from '../repositories/booking.repository';
 import { eventRepository } from '../repositories/event.repository';
 
 export interface PublicBooking {
@@ -15,17 +20,52 @@ export interface PublicBooking {
   cancelledAt?: Date;
 }
 
-function toPublicBooking(booking: BookingDocument): PublicBooking {
+export interface PopulatedBookingEvent {
+  id: string;
+  code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  startsAt: Date;
+}
+
+export interface PublicBookingWithEvent extends Omit<PublicBooking, 'event'> {
+  event: PopulatedBookingEvent;
+}
+
+function toBookingBase(booking: Pick<BookingDocument, '_id' | 'user' | 'tickets' | 'unitPrice' | 'totalPrice' | 'status' | 'bookedAt' | 'cancelledAt'>) {
   return {
     id: booking._id.toString(),
     user: booking.user.toString(),
-    event: booking.event.toString(),
     tickets: booking.tickets,
     unitPrice: booking.unitPrice,
     totalPrice: booking.totalPrice,
     status: booking.status,
     bookedAt: booking.bookedAt,
     ...(booking.cancelledAt ? { cancelledAt: booking.cancelledAt } : {}),
+  };
+}
+
+function toPublicBooking(booking: BookingDocument): PublicBooking {
+  return {
+    ...toBookingBase(booking),
+    event: booking.event.toString(),
+  };
+}
+
+function toPublicBookingWithEvent(
+  booking: PopulatedBookingDocument
+): PublicBookingWithEvent {
+  return {
+    ...toBookingBase(booking),
+    event: {
+      id: booking.event._id.toString(),
+      code: booking.event.code,
+      name: booking.event.name,
+      venue: booking.event.venue,
+      category: booking.event.category,
+      startsAt: booking.event.startsAt,
+    },
   };
 }
 
@@ -76,5 +116,47 @@ export const bookingService = {
       await eventRepository.incrementSeats(eventId, tickets);
       throw error;
     }
+  },
+
+  async getMyBookings(userId: string): Promise<PublicBookingWithEvent[]> {
+    const bookings = await bookingRepository.findByUserIdWithEvent(userId);
+    return bookings.map(toPublicBookingWithEvent);
+  },
+
+  async cancelBooking(userId: string, bookingId: string): Promise<PublicBooking> {
+    const existing = await bookingRepository.findById(bookingId);
+    if (!existing) {
+      throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
+    }
+    if (existing.user.toString() !== userId) {
+      throw new ForbiddenError('You cannot cancel another user booking', 'FORBIDDEN');
+    }
+    if (existing.status !== 'confirmed') {
+      throw new ConflictError('Booking is already cancelled', 'BOOKING_ALREADY_CANCELLED');
+    }
+
+    const event = await eventRepository.findById(existing.event.toString());
+    if (event && event.startsAt <= new Date()) {
+      throw new ConflictError(
+        'Cannot cancel a booking for an event that has already started',
+        'EVENT_ALREADY_STARTED'
+      );
+    }
+
+    const cancelled = await bookingRepository.cancelIfConfirmed(
+      bookingId,
+      userId,
+      new Date()
+    );
+    if (!cancelled) {
+      throw new ConflictError('Booking is already cancelled', 'BOOKING_ALREADY_CANCELLED');
+    }
+
+    await eventRepository.incrementSeats(
+      cancelled.event.toString(),
+      cancelled.tickets
+    );
+
+    return toPublicBooking(cancelled);
   },
 };
