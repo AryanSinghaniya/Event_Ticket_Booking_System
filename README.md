@@ -4,8 +4,18 @@ TicketNest is a full-stack Event Ticket Booking System built for the Incubyte TD
 
 Stack: Node.js, Express, TypeScript, MongoDB (Mongoose), React, Vite, Tailwind CSS.
 
+---
+
+## Live Demo
+
+- **Frontend (Vercel):** [event-ticket-booking-system-theta-snowy.vercel.app](https://event-ticket-booking-system-theta-snowy.vercel.app)
+- **Backend Health (Render):** [event-ticket-booking-system-stbn.onrender.com/health](https://event-ticket-booking-system-stbn.onrender.com/health) *(Render free tier spins down after 15 minutes of inactivity; the first request after idle takes ~30–50s to wake up)*
+
+---
+
 ## Table of Contents
 
+- [Live Demo](#live-demo)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
 - [Architecture](#architecture)
@@ -19,6 +29,8 @@ Stack: Node.js, Express, TypeScript, MongoDB (Mongoose), React, Vite, Tailwind C
 - [Known Limitations and Future Work](#known-limitations-and-future-work)
 - [My AI Usage](#my-ai-usage)
 - [Submission Checklist](#submission-checklist)
+
+---
 
 ## Features
 
@@ -54,6 +66,8 @@ Stack: Node.js, Express, TypeScript, MongoDB (Mongoose), React, Vite, Tailwind C
 | Frontend lint and tests | `oxlint`, Vitest, React Testing Library | Static analysis and component tests |
 
 Exact versions are in `backend/package.json` and `frontend/package.json`.
+
+---
 
 ## Architecture
 
@@ -107,6 +121,7 @@ ticket_booking/
 └── frontend/
     ├── .env.example
     ├── package.json
+    ├── vercel.json                 # SPA fallback rewrite for React Router
     ├── vite.config.ts              # Proxies /api to http://localhost:5000
     ├── vitest.config.ts
     ├── src/
@@ -139,11 +154,15 @@ Every API error is normalized by `backend/src/middleware/errorHandler.ts`:
 - MongoDB duplicate key errors (`11000`) map to `409` (`DUPLICATE_EVENT_CODE`, `EMAIL_ALREADY_EXISTS` or `CONFLICT`).
 - Unexpected errors return `500 INTERNAL_ERROR` with a generic message and no stack trace.
 
+---
+
 ## Prerequisites
 
 - Node.js 20 or later (developed and tested on v24.19.0) and npm.
 - MongoDB: Docker with Docker Compose (`docker-compose.yml` runs `mongo:7` on port 27017), a local MongoDB server, or a MongoDB Atlas URI.
 - Windows PowerShell: if `npm` fails with an execution policy error (`npm.ps1` cannot be loaded), use `npm.cmd` instead. The commands below use `npm.cmd`.
+
+---
 
 ## Setup and Run Locally
 
@@ -213,6 +232,8 @@ Open the URL printed by Vite (default `http://localhost:5173`). `vite.config.ts`
 | Admin (seeded) | value of `ADMIN_EMAIL` (default `admin@example.com`) | value of `ADMIN_PASSWORD` (default `change-me-admin-password`) |
 
 Registering through `/register` or `POST /api/auth/register` always creates a normal user (`role: "user"`). A role sent by the client is ignored. Admins exist only through the seed script.
+
+---
 
 ## API Reference
 
@@ -374,6 +395,8 @@ Cancel (`POST /api/bookings/:id/cancel`, empty body -> `200`):
 
 </details>
 
+---
+
 ## Business Rules and Enforcement
 
 ### Unique event code
@@ -401,6 +424,8 @@ Cancel (`POST /api/bookings/:id/cancel`, empty body -> `200`):
 
 - `services/booking.service.ts`: `cancelBooking` loads the booking (`404`), checks ownership (`403 FORBIDDEN`), rejects already-cancelled bookings (`409 BOOKING_ALREADY_CANCELLED`) and started events (`409 EVENT_ALREADY_STARTED`), then atomically flips `confirmed` to `cancelled` via `bookingRepository.cancelIfConfirmed` and only then returns the seats with `eventRepository.incrementSeats`. A booking cannot be cancelled twice, even under parallel requests.
 
+---
+
 ## Design Decisions
 
 - **Integer paise for money.** `Event.price`, `Booking.unitPrice` and `Booking.totalPrice` are integers, which avoids floating-point rounding bugs. The frontend converts rupees to paise and formats with `Intl.NumberFormat('en-IN')`.
@@ -411,6 +436,8 @@ Cancel (`POST /api/bookings/:id/cancel`, empty body -> `200`):
 - **Real MongoDB for tests.** Tests use a separate `tickets_test` database, not an in-memory server. `getTestMongoUri()` in `config/db.ts` refuses to run against any other database name so development data is never wiped.
 - **Admin only through seed.** Public signup cannot grant elevated roles.
 - **UTC dates.** The API stores and returns UTC; the frontend displays local time.
+
+---
 
 ## Testing
 
@@ -503,6 +530,8 @@ All files               |   97.61 |    79.16 |   98.86 |    97.6 |
 ------------------------|---------|----------|---------|---------|-------------------
 ```
 
+---
+
 ## Screenshots
 
 | Screen | Image |
@@ -514,6 +543,8 @@ All files               |   97.61 |    79.16 |   98.86 |    97.6 |
 | Admin Console | ![Admin Console](docs/screenshots/admin.jpg) |
 | Admin create/edit event form | ![Admin create/edit event form](docs/screenshots/admin-form.jpg) |
 
+---
+
 ## Known Limitations and Future Work
 
 - `GET /api/events/search` accepts a single category. When several categories are ticked in the sidebar, the frontend omits `category` from the request and filters client-side.
@@ -521,7 +552,9 @@ All files               |   97.61 |    79.16 |   98.86 |    97.6 |
 - Hide sold out and sorting are done client-side.
 - No pagination on event lists, search or `/api/bookings/me`.
 - No payment gateway, confirmation emails or ticket PDFs; bookings are confirmed immediately.
-- Not deployed; the app runs locally.
+- Render free-tier cold start: the hosted backend spins down after 15 minutes of inactivity, so the first request after idle takes ~30–50 seconds.
+
+---
 
 ## My AI Usage
 
@@ -559,14 +592,16 @@ AI saved the most time on repetitive validation tests, test setup and Tailwind l
 
 ### Transparency notes
 
-- AI-assisted commits carry a Co-authored-by trailer.
-<!-- TODO before submitting: run `git log --format="%h %s%n%b---" | Select-String "Co-authored-by"`. If any AI-assisted commits lack the trailer, add a line here such as: "The first N commits were also AI-assisted but I forgot the trailer; I added it from commit <hash> onward." Delete this comment afterwards. -->
+- AI-assisted commits carry a `Co-authored-by` trailer.
 - Some early commits are larger than ideal because of the bundled GREEN step described above.
+
+---
 
 ## Submission Checklist
 
-- [ ] prompts/ contains the unedited Antigravity export and the Claude chat (credentials and local paths redacted)
-- [ ] AI-assisted commits include the Co-authored-by: trailer
-- [x] docs/screenshots/ contains every image referenced above
-- [x] docs/test-report.txt generated from the backend coverage run and frontend tests
-- [x] README with setup, API reference, business rules, design decisions and My AI Usage
+- [x] `prompts/` contains the unedited Antigravity export
+- [x] AI-assisted commits include the `Co-authored-by:` trailer
+- [x] `docs/screenshots/` contains every image referenced above
+- [x] `docs/test-report.txt` generated from the backend coverage run and frontend tests
+- [x] `README.md` with setup, API reference, business rules, design decisions and `My AI Usage`
+
