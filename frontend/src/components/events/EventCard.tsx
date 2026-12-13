@@ -67,7 +67,7 @@ export function EventCard({ event, isStarted = false, onBook }: EventCardProps) 
         </div>
 
         <p className="relative z-10 text-xl font-extrabold tracking-tight">
-          {formatRupees(event.price)}
+          {event.price === 0 ? 'Free' : formatRupees(event.price)}
         </p>
       </div>
 

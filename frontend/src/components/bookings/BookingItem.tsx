@@ -17,7 +17,13 @@ export function BookingItem({ booking, nowMs, onRequestCancel }: BookingItemProp
   const canCancel = isConfirmed && hasNotStarted;
 
   return (
-    <article className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-md lg:flex-row lg:items-center lg:justify-between lg:gap-6 dark:border-slate-800 dark:bg-slate-900">
+    <article
+      className={`flex flex-col gap-4 rounded-2xl border p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between lg:gap-6 ${
+        isConfirmed
+          ? 'border-slate-200 bg-white transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900'
+          : 'border-slate-200/80 bg-slate-100/70 opacity-75 dark:border-slate-800/80 dark:bg-slate-900/50'
+      }`}
+    >
       <div className="flex items-start gap-4">
         <div
           className={`hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${category.headerGradient} text-white shadow-xs sm:inline-flex`}
@@ -68,7 +74,7 @@ export function BookingItem({ booking, nowMs, onRequestCancel }: BookingItemProp
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 lg:shrink-0 lg:border-t-0 lg:pt-0 dark:border-slate-800">
         <div className="lg:text-right">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Total paid
+            {isConfirmed ? 'Total paid' : 'Total'}
           </p>
           <p className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             {formatRupees(booking.totalPrice)}

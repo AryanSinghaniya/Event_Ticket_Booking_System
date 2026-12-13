@@ -215,17 +215,19 @@ export function AdminPage() {
                           {formatRupees(event.price)}
                         </td>
                         <td className="px-5 py-4 font-semibold whitespace-nowrap">
-                          <span
-                            className={
-                              event.seatsAvailable === 0
-                                ? 'text-red-600 dark:text-red-400'
-                                : event.seatsAvailable < 10
-                                  ? 'text-amber-600 dark:text-amber-400'
-                                  : 'text-slate-900 dark:text-white'
-                            }
-                          >
-                            {event.seatsAvailable}
-                          </span>
+                          {event.seatsAvailable === 0 ? (
+                            <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/60 dark:text-red-300">
+                              Sold out
+                            </span>
+                          ) : event.seatsAvailable < 10 ? (
+                            <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-300">
+                              Only {event.seatsAvailable} left
+                            </span>
+                          ) : (
+                            <span className="text-slate-900 dark:text-white">
+                              {event.seatsAvailable}
+                            </span>
+                          )}
                         </td>
                         <td className="px-5 py-4 text-right">
                           <div className="inline-flex items-center justify-end gap-2">

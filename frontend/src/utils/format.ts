@@ -20,6 +20,20 @@ export function formatLocalDateTime(isoDate: string): string {
   }).format(date);
 }
 
+export function formatLocalDate(dateInput: string): string {
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(dateInput)
+    ? `${dateInput}T00:00:00`
+    : dateInput;
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) {
+    return dateInput;
+  }
+
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+  }).format(date);
+}
+
 /** Formats a UTC ISO timestamp as YYYY-MM-DDTHH:mm in the user's local timezone. */
 export function toDateTimeLocalValue(isoDate: string): string {
   const date = new Date(isoDate);

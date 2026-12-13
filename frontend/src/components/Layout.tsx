@@ -47,9 +47,9 @@ export function Layout() {
   }, [mobileMenuOpen]);
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-slate-50 text-slate-900 transition-colors duration-150 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-slate-50 text-slate-900 transition-colors duration-150 dark:bg-slate-950 dark:text-slate-100">
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/80">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           <Link
             to="/"
             className={`inline-flex min-h-[44px] items-center gap-2.5 rounded-xl px-1 font-bold tracking-tight ${FOCUS_RING}`}
@@ -222,12 +222,12 @@ export function Layout() {
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-8 sm:px-6 lg:px-10">
         <Outlet />
       </main>
 
       <footer className="border-t border-slate-200/80 bg-white/70 dark:border-slate-800/80 dark:bg-slate-950/70">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:px-6 lg:px-8 dark:text-slate-400">
+        <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:px-6 lg:px-10 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 text-white">
               <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
@@ -244,18 +244,22 @@ export function Layout() {
             >
               Events
             </Link>
-            <Link
-              to="/bookings"
-              className={`rounded-md px-1 py-1 transition-colors duration-150 hover:text-slate-900 dark:hover:text-white ${FOCUS_RING}`}
-            >
-              My Bookings
-            </Link>
-            <Link
-              to="/login"
-              className={`rounded-md px-1 py-1 transition-colors duration-150 hover:text-slate-900 dark:hover:text-white ${FOCUS_RING}`}
-            >
-              Sign in
-            </Link>
+            {isAuthenticated && (
+              <Link
+                to="/bookings"
+                className={`rounded-md px-1 py-1 transition-colors duration-150 hover:text-slate-900 dark:hover:text-white ${FOCUS_RING}`}
+              >
+                My Bookings
+              </Link>
+            )}
+            {!isAuthenticated && (
+              <Link
+                to="/login"
+                className={`rounded-md px-1 py-1 transition-colors duration-150 hover:text-slate-900 dark:hover:text-white ${FOCUS_RING}`}
+              >
+                Sign in
+              </Link>
+            )}
           </div>
         </div>
       </footer>
