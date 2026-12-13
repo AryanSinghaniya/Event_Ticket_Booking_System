@@ -29,6 +29,20 @@ function toPublicBooking(booking: BookingDocument): PublicBooking {
   };
 }
 
+async function throwReservationFailure(eventId: string, now: Date): Promise<never> {
+  const existing = await eventRepository.findById(eventId);
+  if (!existing) {
+    throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+  }
+  if (existing.startsAt <= now) {
+    throw new ConflictError(
+      'Cannot book an event that has already started',
+      'EVENT_ALREADY_STARTED'
+    );
+  }
+  throw new ConflictError('Not enough seats available', 'INSUFFICIENT_SEATS');
+}
+
 export const bookingService = {
   async bookEvent(
     userId: string,
@@ -39,17 +53,7 @@ export const bookingService = {
     const reservedEvent = await eventRepository.reserveSeats(eventId, tickets, now);
 
     if (!reservedEvent) {
-      const existing = await eventRepository.findById(eventId);
-      if (!existing) {
-        throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
-      }
-      if (existing.startsAt <= now) {
-        throw new ConflictError(
-          'Cannot book an event that has already started',
-          'EVENT_ALREADY_STARTED'
-        );
-      }
-      throw new ConflictError('Not enough seats available', 'INSUFFICIENT_SEATS');
+      return throwReservationFailure(eventId, now);
     }
 
     const unitPrice = reservedEvent.price;
