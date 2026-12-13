@@ -1,8 +1,9 @@
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, UnauthorizedError } from '../errors/AppError';
 import { UserRole } from '../models/User';
 import { UserDocument, userRepository } from '../repositories/user.repository';
-import { hashPassword } from '../utils/password';
-import { RegisterInput } from '../validators/auth.validator';
+import { signToken } from '../utils/jwt';
+import { hashPassword, verifyPassword } from '../utils/password';
+import { LoginInput, RegisterInput } from '../validators/auth.validator';
 
 export interface PublicUser {
   id: string;
@@ -12,6 +13,13 @@ export interface PublicUser {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface LoginResult {
+  token: string;
+  user: PublicUser;
+}
+
+const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password';
 
 function toPublicUser(user: UserDocument): PublicUser {
   return {
@@ -44,5 +52,29 @@ export const authService = {
     });
 
     return toPublicUser(created);
+  },
+
+  async login(input: LoginInput): Promise<LoginResult> {
+    const email = input.email.toLowerCase();
+    const user = await userRepository.findByEmail(email);
+
+    if (!user) {
+      throw new UnauthorizedError(INVALID_CREDENTIALS_MESSAGE, 'INVALID_CREDENTIALS');
+    }
+
+    const isPasswordValid = await verifyPassword(input.password, user.passwordHash);
+    if (!isPasswordValid) {
+      throw new UnauthorizedError(INVALID_CREDENTIALS_MESSAGE, 'INVALID_CREDENTIALS');
+    }
+
+    const token = signToken({
+      sub: user._id.toString(),
+      role: user.role,
+    });
+
+    return {
+      token,
+      user: toPublicUser(user),
+    };
   },
 };
