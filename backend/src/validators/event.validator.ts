@@ -31,3 +31,15 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+export const updateEventSchema = createEventSchema;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number('seats must be a positive integer')
+    .int('seats must be an integer')
+    .min(1, 'seats must be at least 1'),
+});
+
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;

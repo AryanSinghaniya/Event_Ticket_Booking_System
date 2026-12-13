@@ -1,7 +1,9 @@
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, NotFoundError } from '../errors/AppError';
 import { EventCategory } from '../models/Event';
+import { bookingRepository } from '../repositories/booking.repository';
 import { EventDocument, eventRepository } from '../repositories/event.repository';
-import { CreateEventInput } from '../validators/event.validator';
+import { escapeRegex } from '../utils/regex';
+import { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
 
 export interface PublicEvent {
   id: string;
@@ -46,5 +48,66 @@ export const eventService = {
     });
 
     return toPublicEvent(created);
+  },
+
+  async listUpcomingEvents(): Promise<PublicEvent[]> {
+    const events = await eventRepository.findUpcoming(new Date());
+    return events.map(toPublicEvent);
+  },
+
+  async searchUpcomingEvents(name: string): Promise<PublicEvent[]> {
+    const escaped = escapeRegex(name.trim());
+    const pattern = new RegExp(escaped, 'i');
+    const events = await eventRepository.searchUpcomingByName(pattern, new Date());
+    return events.map(toPublicEvent);
+  },
+
+  async updateEvent(id: string, input: UpdateEventInput): Promise<PublicEvent> {
+    const existing = await eventRepository.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+    }
+
+    const code = input.code.toUpperCase();
+    const conflict = await eventRepository.findByCodeExcludingId(code, id);
+    if (conflict) {
+      throw new ConflictError('Event code already exists', 'DUPLICATE_EVENT_CODE');
+    }
+
+    const updated = await eventRepository.updateById(id, {
+      ...input,
+      code,
+    });
+    if (!updated) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+    }
+
+    return toPublicEvent(updated);
+  },
+
+  async deleteEvent(id: string): Promise<void> {
+    const existing = await eventRepository.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+    }
+
+    const hasBookings = await bookingRepository.existsForEvent(id);
+    if (hasBookings) {
+      throw new ConflictError(
+        'Cannot delete an event with existing bookings',
+        'EVENT_HAS_BOOKINGS'
+      );
+    }
+
+    await eventRepository.deleteById(id);
+  },
+
+  async addSeats(id: string, seats: number): Promise<PublicEvent> {
+    const updated = await eventRepository.incrementSeats(id, seats);
+    if (!updated) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+    }
+
+    return toPublicEvent(updated);
   },
 };

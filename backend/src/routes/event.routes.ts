@@ -1,11 +1,27 @@
 import { Router } from 'express';
-import { createEvent } from '../controllers/event.controller';
+import { bookEvent } from '../controllers/booking.controller';
+import {
+  addSeats,
+  createEvent,
+  deleteEvent,
+  listEvents,
+  searchEvents,
+  updateEvent,
+} from '../controllers/event.controller';
 import { authenticate } from '../middleware/authenticate';
 import { requireAdmin } from '../middleware/requireAdmin';
-import { validateBody } from '../middleware/validate';
-import { createEventSchema } from '../validators/event.validator';
+import { validateBody, validateObjectId } from '../middleware/validate';
+import { bookEventSchema } from '../validators/booking.validator';
+import {
+  addSeatsSchema,
+  createEventSchema,
+  updateEventSchema,
+} from '../validators/event.validator';
 
 const eventRouter = Router();
+
+eventRouter.get('/', authenticate, listEvents);
+eventRouter.get('/search', authenticate, searchEvents);
 
 eventRouter.post(
   '/',
@@ -13,6 +29,40 @@ eventRouter.post(
   requireAdmin,
   validateBody(createEventSchema),
   createEvent
+);
+
+eventRouter.put(
+  '/:id',
+  authenticate,
+  requireAdmin,
+  validateObjectId('id'),
+  validateBody(updateEventSchema),
+  updateEvent
+);
+
+eventRouter.delete(
+  '/:id',
+  authenticate,
+  requireAdmin,
+  validateObjectId('id'),
+  deleteEvent
+);
+
+eventRouter.post(
+  '/:id/add-seats',
+  authenticate,
+  requireAdmin,
+  validateObjectId('id'),
+  validateBody(addSeatsSchema),
+  addSeats
+);
+
+eventRouter.post(
+  '/:id/book',
+  authenticate,
+  validateObjectId('id'),
+  validateBody(bookEventSchema),
+  bookEvent
 );
 
 export default eventRouter;

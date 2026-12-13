@@ -1,5 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { ZodSchema } from 'zod';
+import { ValidationError } from '../errors/AppError';
 
 /**
  * Validates and sanitizes req.body using the given Zod schema,
@@ -13,5 +15,17 @@ export function validateBody<T>(schema: ZodSchema<T>) {
     } catch (error) {
       next(error);
     }
+  };
+}
+
+/** Validates that a route parameter is a valid MongoDB ObjectId. */
+export function validateObjectId(paramName = 'id') {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    const value = req.params[paramName];
+    if (!value || !mongoose.isValidObjectId(value)) {
+      next(new ValidationError(`Invalid ${paramName} format`, 'INVALID_ID'));
+      return;
+    }
+    next();
   };
 }
