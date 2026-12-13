@@ -9,7 +9,15 @@ Stack: Node.js, Express, TypeScript, MongoDB (Mongoose), React, Vite, Tailwind C
 ## Live Demo
 
 - **Frontend (Vercel):** [event-ticket-booking-system-theta-snowy.vercel.app](https://event-ticket-booking-system-theta-snowy.vercel.app)
-- **Backend Health (Render):** [event-ticket-booking-system-stbn.onrender.com/health](https://event-ticket-booking-system-stbn.onrender.com/health) *(Render free tier spins down after 15 minutes of inactivity; the first request after idle takes ~30–50s to wake up)*
+- **Backend Health (Render):** [event-ticket-booking-system-stbn.onrender.com/health](https://event-ticket-booking-system-stbn.onrender.com/health)
+
+### Live Demo Credentials
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@example.com` | `AdminPassword123!` |
+
+This is a demo account on a database that holds only sample data, and the password is not used anywhere else. The backend runs on Render's free plan, so the first request may take up to a minute to respond. Normal users can register through the Register page.
 
 ---
 
