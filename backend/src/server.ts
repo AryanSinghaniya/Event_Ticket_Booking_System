@@ -1,15 +1,15 @@
 import dotenv from 'dotenv';
-import mongoose from 'mongoose';
 import app from './app';
+import { connectDB } from './config/db';
 
 dotenv.config();
 
 const PORT = Number(process.env.PORT) || 5000;
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/tickets_dev';
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/tickets_dev';
 
 async function startServer(): Promise<void> {
   try {
-    await mongoose.connect(MONGO_URI);
+    await connectDB(MONGODB_URI);
     console.log('Connected to MongoDB');
 
     app.listen(PORT, () => {
